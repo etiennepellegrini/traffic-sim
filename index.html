@@ -14,7 +14,6 @@
   html, body { height: 100%; width: 100%; overflow: hidden; background: #080c14;
     font-family: 'SF Mono', 'Fira Code', 'Consolas', 'Menlo', monospace; color: #e2e8f0; }
 
-  /* ========== Layout ========== */
   #app { display: flex; flex-direction: column; height: 100%; }
   #header {
     padding: 12px 20px; border-bottom: 1px solid #1e293b;
@@ -24,15 +23,13 @@
   #header-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
   #main { display: flex; flex: 1; overflow: hidden; min-height: 0; }
   #canvas-wrap { flex: 1; position: relative; min-height: 0; }
-  #canvas-wrap canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+  #canvas-wrap canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; touch-action: none; }
 
-  /* ========== Side panel (desktop) ========== */
   #side-panel {
     width: 280px; border-left: 1px solid #1e293b; background: #0a0e17;
     overflow-y: auto; padding: 14px; flex-shrink: 0;
   }
 
-  /* ========== Bottom bar + drawer (mobile) ========== */
   #bottom-bar {
     display: none; border-top: 1px solid #1e293b; background: #0a0e17;
     padding: 8px 12px; gap: 8px; align-items: center;
@@ -42,7 +39,6 @@
     padding: 12px; overflow-y: auto; max-height: 55vh;
   }
 
-  /* ========== Buttons ========== */
   .btn {
     border: none; border-radius: 6px; padding: 7px 16px; font-size: 12px;
     font-weight: 700; font-family: inherit; cursor: pointer; letter-spacing: 0.05em;
@@ -50,16 +46,12 @@
   .btn-run { background: #22c55e; color: #fff; }
   .btn-run.active { background: #dc2626; }
   .btn-secondary {
-    background: #1e293b; color: #94a3b8; border: 1px solid #334155;
-    font-weight: 600;
+    background: #1e293b; color: #94a3b8; border: 1px solid #334155; font-weight: 600;
   }
   .btn-tune { font-weight: 600; font-size: 11px; }
   .btn-tune.open { background: #334155; }
 
-  /* ========== Unit toggle ========== */
-  .unit-toggle {
-    display: inline-flex; border: 1px solid #334155; border-radius: 6px; overflow: hidden;
-  }
+  .unit-toggle { display: inline-flex; border: 1px solid #334155; border-radius: 6px; overflow: hidden; }
   .unit-btn {
     background: #1e293b; color: #64748b; border: none; padding: 5px 10px;
     font-size: 10px; font-weight: 700; font-family: inherit; cursor: pointer;
@@ -68,7 +60,6 @@
   .unit-btn:last-child { border-right: none; }
   .unit-btn.active { background: #334155; color: #e2e8f0; }
 
-  /* ========== Panel sections ========== */
   .panel-section {
     background: #0d1220; border: 1px solid #1e293b; border-radius: 10px;
     padding: 12px 14px; margin-bottom: 10px;
@@ -79,7 +70,6 @@
   }
   .tips { background: transparent; color: #64748b; font-size: 10px; line-height: 1.6; }
 
-  /* ========== Slider rows ========== */
   .slider-row { margin-bottom: 8px; }
   .slider-header {
     display: flex; justify-content: space-between; font-size: 11px;
@@ -99,7 +89,6 @@
     background: #e2e8f0; border: 2px solid #0a0e17; cursor: pointer;
   }
 
-  /* ========== Overlays ========== */
   .overlay {
     position: absolute; background: rgba(13,18,32,0.88); border: 1px solid #1e293b;
     border-radius: 8px; padding: 8px 12px; backdrop-filter: blur(8px);
@@ -109,22 +98,57 @@
   .stat-label { color: #64748b; font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; }
   .stat-val { font-weight: 700; margin-top: 2px; }
   .stat-unit { color: #64748b; font-weight: 400; }
-  .legend-dot {
-    width: 8px; height: 8px; border-radius: 50%; display: inline-block; vertical-align: middle;
-  }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
   .legend-item { display: flex; align-items: center; gap: 5px; color: #94a3b8; }
   .legend-bar {
     width: 20px; height: 6px; border-radius: 3px; display: inline-block;
     background: linear-gradient(to right, #ff3c3c, #c8b43c, #3cdcdc);
   }
 
-  /* ========== Responsive ========== */
+  /* Brake indicator */
+  #brake-hint {
+    position: absolute; bottom: 10px; right: 10px; font-size: 10px;
+    color: #64748b; pointer-events: none; transition: opacity 0.2s;
+  }
+  #brake-hint.active { color: #ef4444; }
+
+  /* Preset buttons */
+  .preset-btn {
+    display: block; width: 100%; text-align: left; background: #111827;
+    border: 1px solid #1e293b; border-radius: 6px; padding: 8px 10px;
+    margin-bottom: 6px; cursor: pointer; font-family: inherit; font-size: 11px;
+    color: #94a3b8; transition: border-color 0.15s;
+  }
+  .preset-btn:hover { border-color: #475569; }
+  .preset-name { color: #e2e8f0; font-weight: 600; font-size: 11px; }
+  .preset-desc { color: #64748b; font-size: 9px; margin-top: 2px; }
+
+  .save-row {
+    display: flex; gap: 6px; margin-top: 8px;
+  }
+  .save-row input {
+    flex: 1; background: #111827; border: 1px solid #1e293b; border-radius: 5px;
+    padding: 6px 8px; color: #e2e8f0; font-family: inherit; font-size: 11px; outline: none;
+  }
+  .save-row input::placeholder { color: #475569; }
+  .save-row button {
+    background: #1e293b; color: #94a3b8; border: 1px solid #334155; border-radius: 5px;
+    padding: 6px 10px; font-family: inherit; font-size: 10px; font-weight: 700;
+    cursor: pointer;
+  }
+  .delete-preset {
+    background: none; border: none; color: #475569; cursor: pointer;
+    font-size: 14px; padding: 0 4px; float: right; line-height: 1;
+  }
+  .delete-preset:hover { color: #ef4444; }
+
   @media (max-width: 699px) {
     #header { display: none; }
     #side-panel { display: none; }
     #bottom-bar { display: flex; }
     #legend { font-size: 9px; gap: 8px; padding: 5px 10px; top: 6px; left: 6px; }
     #stats { font-size: 10px; gap: 10px; padding: 6px 10px; bottom: 6px; left: 6px; }
+    #brake-hint { bottom: 6px; right: 6px; font-size: 9px; }
   }
 
   ::-webkit-scrollbar { width: 4px; }
@@ -134,7 +158,6 @@
 </head>
 <body>
 <div id="app">
-  <!-- Header (desktop) -->
   <div id="header">
     <div>
       <div id="header-title">Ring Road Traffic</div>
@@ -160,11 +183,11 @@
         <div><div class="stat-label">Flow</div><div class="stat-val"><span id="stat-flow">0</span> <span class="stat-unit">veh/h</span></div></div>
         <div><div class="stat-label">Density</div><div class="stat-val"><span id="stat-density">0</span> <span class="stat-unit" id="stat-density-unit">veh/km</span></div></div>
       </div>
+      <div id="brake-hint">Tap a car to brake</div>
     </div>
     <div id="side-panel"></div>
   </div>
 
-  <!-- Bottom bar (mobile) -->
   <div id="bottom-bar">
     <button class="btn btn-run" id="btn-run-mobile">RUN</button>
     <button class="btn btn-secondary" id="btn-reset-mobile">RESET</button>
@@ -179,11 +202,11 @@
 // ============================================================
 // Constants & state
 // ============================================================
-const ROAD_LENGTH = 1000;
-const DT = 0.05;
-const CAR_LENGTH = 5;
+var ROAD_LENGTH = 1000;
+var DT = 0.05;
+var CAR_LENGTH = 5;
 
-const state = {
+var state = {
   running: false,
   numCars: 30,
   cautiousRatio: 0.2,
@@ -196,12 +219,61 @@ const state = {
   flowRate: 0,
   animId: null,
   drawerOpen: false,
+  brakedCarIndex: -1,  // car currently being braked by user
 };
 
 // ============================================================
-// Unit conversion — internal is always SI (m/s, m, m/s²)
+// Presets
 // ============================================================
-const UNITS = {
+var BUILTIN_PRESETS = [
+  {
+    name: "Sugiyama Ring",
+    desc: "22 cars / 230m — classic 2008 Nagoya experiment. Run, wait for instability or tap a car to trigger.",
+    numCars: 22, cautiousRatio: 0, roadLength: 230,
+    normal: { v0: 16.6, T: 1.5, s0: 2.0, a: 1.0, b: 1.5 },
+    cautious: { v0: 16.6, T: 1.5, s0: 2.0, a: 1.0, b: 1.5 },
+  },
+  {
+    name: "Phantom Jam (IDM)",
+    desc: "40 cars / 1000m, uniform drivers. Slightly above critical density — tap any car to seed a shockwave.",
+    numCars: 40, cautiousRatio: 0, roadLength: 1000,
+    normal: { v0: 33.3, T: 1.6, s0: 2.0, a: 1.0, b: 2.0 },
+    cautious: { v0: 33.3, T: 1.6, s0: 2.0, a: 1.0, b: 2.0 },
+  },
+  {
+    name: "Timid Minority",
+    desc: "30 cars, 20% cautious — demonstrates how a few slow-to-accelerate drivers nucleate jams.",
+    numCars: 30, cautiousRatio: 0.2, roadLength: 1000,
+    normal: { v0: 33.3, T: 1.2, s0: 2.0, a: 1.4, b: 2.0 },
+    cautious: { v0: 25.0, T: 3.0, s0: 6.0, a: 0.6, b: 1.5 },
+  },
+  {
+    name: "Free Flow",
+    desc: "15 cars / 1000m — well below critical density. Stable even with perturbations.",
+    numCars: 15, cautiousRatio: 0, roadLength: 1000,
+    normal: { v0: 33.3, T: 1.2, s0: 2.0, a: 1.4, b: 2.0 },
+    cautious: { v0: 33.3, T: 1.2, s0: 2.0, a: 1.4, b: 2.0 },
+  },
+  {
+    name: "Aggressive vs Cautious",
+    desc: "30 cars, 50/50 mix. Aggressive tailgate, cautious leave big gaps — worst combo for waves.",
+    numCars: 30, cautiousRatio: 0.5, roadLength: 1000,
+    normal: { v0: 38.0, T: 0.8, s0: 1.5, a: 2.0, b: 3.0 },
+    cautious: { v0: 22.0, T: 3.5, s0: 8.0, a: 0.4, b: 1.2 },
+  },
+  {
+    name: "Dense Crawl",
+    desc: "60 cars / 1000m — heavy congestion. Spontaneous stop-and-go waves form without any perturbation.",
+    numCars: 60, cautiousRatio: 0, roadLength: 1000,
+    normal: { v0: 33.3, T: 1.4, s0: 2.0, a: 1.0, b: 2.0 },
+    cautious: { v0: 33.3, T: 1.4, s0: 2.0, a: 1.0, b: 2.0 },
+  },
+];
+
+// ============================================================
+// Unit conversion — internal always SI
+// ============================================================
+var UNITS = {
   si:       { speed: 1,       speedU: "m/s",  dist: 1,       distU: "m",  accel: 1,       accelU: "m/s\u00b2",  statSpd: 1,       statSpdU: "m/s",  densU: "veh/km", densF: 1 },
   metric:   { speed: 3.6,     speedU: "km/h", dist: 1,       distU: "m",  accel: 1,       accelU: "m/s\u00b2",  statSpd: 3.6,     statSpdU: "km/h", densU: "veh/km", densF: 1 },
   imperial: { speed: 2.23694, speedU: "mph",  dist: 3.28084, distU: "ft", accel: 3.28084, accelU: "ft/s\u00b2", statSpd: 2.23694, statSpdU: "mph",  densU: "veh/mi", densF: 1.60934 },
@@ -209,113 +281,136 @@ const UNITS = {
 function U() { return UNITS[state.units]; }
 
 // ============================================================
-// IDM physics (always SI)
+// IDM physics
 // ============================================================
 function idmAccel(v, s, dv, p) {
-  const sStar = p.s0 + Math.max(0, v * p.T + (v * dv) / (2 * Math.sqrt(p.a * p.b)));
+  var sStar = p.s0 + Math.max(0, v * p.T + (v * dv) / (2 * Math.sqrt(p.a * p.b)));
   return p.a * (1 - Math.pow(v / p.v0, 4) - Math.pow(sStar / Math.max(s, 0.1), 2));
 }
 
 function createCars() {
-  const cars = [];
-  const spacing = ROAD_LENGTH / state.numCars;
-  for (let i = 0; i < state.numCars; i++) {
-    const isCautious = i / state.numCars < state.cautiousRatio;
-    const p = isCautious ? state.cautious : state.normal;
-    cars.push({ pos: i * spacing, vel: p.v0 * 0.8, type: isCautious ? "cautious" : "normal", params: { ...p } });
+  var cars = [];
+  var spacing = ROAD_LENGTH / state.numCars;
+  for (var i = 0; i < state.numCars; i++) {
+    var isCautious = i / state.numCars < state.cautiousRatio;
+    var p = isCautious ? state.cautious : state.normal;
+    cars.push({ pos: i * spacing, vel: p.v0 * 0.8, type: isCautious ? "cautious" : "normal", params: { v0:p.v0, T:p.T, s0:p.s0, a:p.a, b:p.b } });
   }
-  for (let i = cars.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const tt = cars[i].type, tp = cars[i].params;
+  for (var i = cars.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tt = cars[i].type, tp = cars[i].params;
     cars[i].type = cars[j].type; cars[i].params = cars[j].params;
     cars[j].type = tt; cars[j].params = tp;
   }
   state.cars = cars;
+  state.brakedCarIndex = -1;
 }
 
 function stepSim() {
-  const cars = state.cars, n = cars.length;
+  var cars = state.cars, n = cars.length;
   if (n === 0) return;
-  const acc = new Float64Array(n);
-  for (let i = 0; i < n; i++) {
-    const leader = cars[(i + 1) % n];
-    let gap = leader.pos - cars[i].pos - CAR_LENGTH;
+  var acc = new Float64Array(n);
+  for (var i = 0; i < n; i++) {
+    var leader = cars[(i + 1) % n];
+    var gap = leader.pos - cars[i].pos - CAR_LENGTH;
     if (gap < 0) gap += ROAD_LENGTH;
     acc[i] = idmAccel(cars[i].vel, gap, cars[i].vel - leader.vel, cars[i].params);
   }
-  for (let i = 0; i < n; i++) {
+  // Override braked car
+  if (state.brakedCarIndex >= 0 && state.brakedCarIndex < n) {
+    var bc = cars[state.brakedCarIndex];
+    acc[state.brakedCarIndex] = -bc.params.b * 1.5; // brake harder than comfortable
+  }
+  for (var i = 0; i < n; i++) {
     cars[i].vel = Math.max(0, cars[i].vel + acc[i] * DT);
     cars[i].pos += cars[i].vel * DT;
     if (cars[i].pos >= ROAD_LENGTH) cars[i].pos -= ROAD_LENGTH;
     if (cars[i].pos < 0) cars[i].pos += ROAD_LENGTH;
   }
-  cars.sort((a, b) => a.pos - b.pos);
+  cars.sort(function(a,b){ return a.pos - b.pos; });
 }
 
 function syncParams() {
-  for (const car of state.cars)
-    car.params = car.type === "cautious" ? { ...state.cautious } : { ...state.normal };
+  for (var i = 0; i < state.cars.length; i++) {
+    var c = state.cars[i];
+    var p = c.type === "cautious" ? state.cautious : state.normal;
+    c.params = { v0:p.v0, T:p.T, s0:p.s0, a:p.a, b:p.b };
+  }
 }
 
 // ============================================================
 // Rendering
 // ============================================================
-const canvas = document.getElementById("road-canvas");
-const ctx = canvas.getContext("2d");
+var canvas = document.getElementById("road-canvas");
+var ctx = canvas.getContext("2d");
+
+// Cache ring geometry for hit testing
+var ringCx, ringCy, ringRadius;
 
 function speedColor(v, maxV) {
-  const r = Math.min(v / maxV, 1);
+  var r = Math.min(v / maxV, 1);
   return "rgb(" + (255*(1-r)|0) + "," + ((180*r+60*(1-r))|0) + "," + (220*r|0) + ")";
 }
 
 function draw() {
-  const dpr = window.devicePixelRatio || 1;
-  const W = canvas.clientWidth, H = canvas.clientHeight;
+  var dpr = window.devicePixelRatio || 1;
+  var W = canvas.clientWidth, H = canvas.clientHeight;
   if (W === 0 || H === 0) return;
   canvas.width = W * dpr; canvas.height = H * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  const cars = state.cars;
-  const mobile = W < 700;
-  const maxV = Math.max(state.normal.v0, state.cautious.v0);
-  const cx = W / 2, cy = H / 2;
-  const radius = Math.min(W, H) * 0.38;
-  const roadW = mobile ? 28 : 36;
+  var cars = state.cars;
+  var mobile = W < 700;
+  var maxV = Math.max(state.normal.v0, state.cautious.v0);
+  var cx = W / 2, cy = H / 2;
+  var radius = Math.min(W, H) * 0.38;
+  var roadW = mobile ? 28 : 36;
+
+  ringCx = cx; ringCy = cy; ringRadius = radius;
 
   ctx.fillStyle = "#0a0e17";
   ctx.fillRect(0, 0, W, H);
 
-  // Road surface
   ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.lineWidth = roadW; ctx.strokeStyle = "#1a2035"; ctx.stroke();
 
-  // Road edges
-  for (const dr of [-roadW/2, roadW/2]) {
+  for (var di = 0; di < 2; di++) {
+    var dr = di === 0 ? -roadW/2 : roadW/2;
     ctx.beginPath(); ctx.arc(cx, cy, radius + dr, 0, Math.PI * 2);
     ctx.lineWidth = 1; ctx.strokeStyle = "#2a3555"; ctx.stroke();
   }
 
-  // Center dashes
-  for (let i = 0; i < 60; i++) {
-    const a1 = (i/60)*Math.PI*2, a2 = ((i+0.4)/60)*Math.PI*2;
+  for (var i = 0; i < 60; i++) {
+    var a1 = (i/60)*Math.PI*2, a2 = ((i+0.4)/60)*Math.PI*2;
     ctx.beginPath(); ctx.arc(cx, cy, radius, a1, a2);
     ctx.lineWidth = 1; ctx.strokeStyle = "#2a355544"; ctx.stroke();
   }
 
-  // Cars
-  for (const car of cars) {
-    const angle = (car.pos / ROAD_LENGTH) * Math.PI * 2 - Math.PI / 2;
-    const x = cx + radius * Math.cos(angle);
-    const y = cy + radius * Math.sin(angle);
-    const col = speedColor(car.vel, maxV);
-    const sz = mobile ? 4.5 : (car.type === "cautious" ? 5 : 4.5);
+  for (var ci = 0; ci < cars.length; ci++) {
+    var car = cars[ci];
+    var angle = (car.pos / ROAD_LENGTH) * Math.PI * 2 - Math.PI / 2;
+    var x = cx + radius * Math.cos(angle);
+    var y = cy + radius * Math.sin(angle);
+    var col = speedColor(car.vel, maxV);
+    var sz = mobile ? 4.5 : (car.type === "cautious" ? 5 : 4.5);
 
-    ctx.beginPath(); ctx.arc(x, y, sz+3, 0, Math.PI*2);
-    ctx.fillStyle = col.replace("rgb","rgba").replace(")",",0.15)"); ctx.fill();
-    ctx.beginPath(); ctx.arc(x, y, sz, 0, Math.PI*2);
+    // Braked car pulse
+    var isBraked = (ci === state.brakedCarIndex);
+
+    ctx.beginPath(); ctx.arc(x, y, sz + (isBraked ? 6 : 3), 0, Math.PI * 2);
+    ctx.fillStyle = isBraked
+      ? "rgba(239,68,68,0.3)"
+      : col.replace("rgb","rgba").replace(")",",0.15)");
+    ctx.fill();
+
+    ctx.beginPath(); ctx.arc(x, y, sz, 0, Math.PI * 2);
     ctx.fillStyle = col; ctx.fill();
-    if (car.type === "cautious") {
-      ctx.beginPath(); ctx.arc(x, y, sz+1.5, 0, Math.PI*2);
+
+    if (isBraked) {
+      ctx.beginPath(); ctx.arc(x, y, sz + 2, 0, Math.PI * 2);
+      ctx.lineWidth = 2; ctx.strokeStyle = "#ef4444"; ctx.stroke();
+    } else if (car.type === "cautious") {
+      ctx.beginPath(); ctx.arc(x, y, sz + 1.5, 0, Math.PI * 2);
       ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.stroke();
     }
   }
@@ -327,21 +422,90 @@ function draw() {
 }
 
 // ============================================================
+// Tap-to-brake: find nearest car to pointer
+// ============================================================
+var brakeHint = document.getElementById("brake-hint");
+
+function pointerToCarIndex(px, py) {
+  if (!ringRadius) return -1;
+  // Convert pointer to angle on ring
+  var dx = px - ringCx, dy = py - ringCy;
+  var dist = Math.sqrt(dx * dx + dy * dy);
+  // Must be near the ring (within road width)
+  if (Math.abs(dist - ringRadius) > 30) return -1;
+  var angle = Math.atan2(dy, dx) + Math.PI / 2; // offset to match draw
+  if (angle < 0) angle += Math.PI * 2;
+  var pointerPos = (angle / (Math.PI * 2)) * ROAD_LENGTH;
+
+  var bestIdx = -1, bestDist = Infinity;
+  for (var i = 0; i < state.cars.length; i++) {
+    var d = Math.abs(state.cars[i].pos - pointerPos);
+    if (d > ROAD_LENGTH / 2) d = ROAD_LENGTH - d;
+    if (d < bestDist) { bestDist = d; bestIdx = i; }
+  }
+  // Max pick distance in road-meters
+  var maxPick = ROAD_LENGTH / state.cars.length * 0.6;
+  if (maxPick < 15) maxPick = 15;
+  return bestDist < maxPick ? bestIdx : -1;
+}
+
+function getCanvasPos(e) {
+  var rect = canvas.getBoundingClientRect();
+  var touch = e.touches ? e.touches[0] : e;
+  return { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
+}
+
+canvas.addEventListener("mousedown", function(e) {
+  var p = getCanvasPos(e);
+  state.brakedCarIndex = pointerToCarIndex(p.x, p.y);
+  if (state.brakedCarIndex >= 0) {
+    brakeHint.textContent = "BRAKING";
+    brakeHint.classList.add("active");
+  }
+});
+canvas.addEventListener("mousemove", function(e) {
+  if (state.brakedCarIndex < 0) return;
+  // Optionally track finger to different car — keep same car for simplicity
+});
+canvas.addEventListener("mouseup", function() { releaseBrake(); });
+canvas.addEventListener("mouseleave", function() { releaseBrake(); });
+
+canvas.addEventListener("touchstart", function(e) {
+  e.preventDefault();
+  var p = getCanvasPos(e);
+  state.brakedCarIndex = pointerToCarIndex(p.x, p.y);
+  if (state.brakedCarIndex >= 0) {
+    brakeHint.textContent = "BRAKING";
+    brakeHint.classList.add("active");
+  }
+});
+canvas.addEventListener("touchend", function(e) { e.preventDefault(); releaseBrake(); });
+canvas.addEventListener("touchcancel", function() { releaseBrake(); });
+
+function releaseBrake() {
+  state.brakedCarIndex = -1;
+  brakeHint.textContent = "Tap a car to brake";
+  brakeHint.classList.remove("active");
+}
+
+// ============================================================
 // Stats
 // ============================================================
-const elSpeed = document.getElementById("stat-speed");
-const elFlow = document.getElementById("stat-flow");
-const elDensity = document.getElementById("stat-density");
-const elSpeedUnit = document.getElementById("stat-speed-unit");
-const elDensityUnit = document.getElementById("stat-density-unit");
+var elSpeed = document.getElementById("stat-speed");
+var elFlow = document.getElementById("stat-flow");
+var elDensity = document.getElementById("stat-density");
+var elSpeedUnit = document.getElementById("stat-speed-unit");
+var elDensityUnit = document.getElementById("stat-density-unit");
 
 function updateStats() {
-  const cars = state.cars;
+  var cars = state.cars;
   if (!cars.length) return;
-  const u = U();
-  const avg = cars.reduce(function(s,c){ return s+c.vel; }, 0) / cars.length;
+  var u = U();
+  var avg = 0;
+  for (var i = 0; i < cars.length; i++) avg += cars[i].vel;
+  avg /= cars.length;
   state.avgSpeed = avg;
-  const densitySI = cars.length / (ROAD_LENGTH / 1000);
+  var densitySI = cars.length / (ROAD_LENGTH / 1000);
   state.flowRate = avg * 3.6 * densitySI;
   elSpeed.textContent = (avg * u.statSpd).toFixed(0);
   elSpeedUnit.textContent = u.statSpdU;
@@ -353,10 +517,10 @@ function updateStats() {
 // ============================================================
 // Animation loop
 // ============================================================
-let frameCount = 0;
+var frameCount = 0;
 
 function loop() {
-  for (let i = 0; i < state.speed; i++) stepSim();
+  for (var i = 0; i < state.speed; i++) stepSim();
   frameCount++;
   if (frameCount % 10 === 0) updateStats();
   draw();
@@ -385,24 +549,15 @@ function scheduleRedraw() {
 }
 
 // ============================================================
-// Slider builder (unit-aware)
+// Slider builder
 // ============================================================
 function makeSlider(parent, label, siMin, siMax, siStep, dimType, getValue, setValue, color) {
-  var row = document.createElement("div");
-  row.className = "slider-row";
-
-  var hdr = document.createElement("div");
-  hdr.className = "slider-header";
-  var lbl = document.createElement("span");
-  lbl.textContent = label;
-  var val = document.createElement("span");
-  val.className = "slider-val";
-  val.style.color = color;
-  hdr.appendChild(lbl);
-  hdr.appendChild(val);
-
-  var inp = document.createElement("input");
-  inp.type = "range";
+  var row = document.createElement("div"); row.className = "slider-row";
+  var hdr = document.createElement("div"); hdr.className = "slider-header";
+  var lbl = document.createElement("span"); lbl.textContent = label;
+  var val = document.createElement("span"); val.className = "slider-val"; val.style.color = color;
+  hdr.appendChild(lbl); hdr.appendChild(val);
+  var inp = document.createElement("input"); inp.type = "range";
 
   function convFactor() {
     var u = U();
@@ -411,7 +566,6 @@ function makeSlider(parent, label, siMin, siMax, siStep, dimType, getValue, setV
     if (dimType === "accel") return u.accel;
     return 1;
   }
-
   function unitStr() {
     var u = U();
     if (dimType === "speed") return " " + u.speedU;
@@ -421,45 +575,29 @@ function makeSlider(parent, label, siMin, siMax, siStep, dimType, getValue, setV
     if (dimType === "mult") return "\u00d7";
     return "";
   }
-
   function fmt(dv) {
-    var f = convFactor();
-    var st = siStep * f;
+    var f = convFactor(), st = siStep * f;
     var dec = st >= 1 ? 0 : st >= 0.1 ? 1 : 2;
     return dv.toFixed(dec) + unitStr();
   }
-
   function updateTrack(dv) {
-    var f = convFactor();
-    var mn = siMin * f, mx = siMax * f;
+    var f = convFactor(), mn = siMin * f, mx = siMax * f;
     var pct = ((dv - mn) / (mx - mn)) * 100;
     inp.style.background = "linear-gradient(to right, " + color + " " + pct + "%, #1e293b " + pct + "%)";
   }
-
   function refresh() {
     var f = convFactor();
-    inp.min = siMin * f;
-    inp.max = siMax * f;
+    inp.min = siMin * f; inp.max = siMax * f;
     inp.step = parseFloat((siStep * f).toPrecision(4));
     var dv = getValue() * f;
-    inp.value = dv;
-    val.textContent = fmt(dv);
-    updateTrack(dv);
+    inp.value = dv; val.textContent = fmt(dv); updateTrack(dv);
   }
-
   inp.addEventListener("input", function() {
-    var dv = parseFloat(inp.value);
-    var f = convFactor();
-    setValue(dv / f);
-    val.textContent = fmt(dv);
-    updateTrack(dv);
-    syncParams();
-    if (!state.running) draw();
+    var dv = parseFloat(inp.value), f = convFactor();
+    setValue(dv / f); val.textContent = fmt(dv); updateTrack(dv);
+    syncParams(); if (!state.running) draw();
   });
-
-  row.appendChild(hdr);
-  row.appendChild(inp);
-  parent.appendChild(row);
+  row.appendChild(hdr); row.appendChild(inp); parent.appendChild(row);
   refresh();
   return refresh;
 }
@@ -471,27 +609,24 @@ function buildControls(container) {
   var refreshers = [];
 
   function section(labelText, color) {
-    var sec = document.createElement("div");
-    sec.className = "panel-section";
-    var lbl = document.createElement("span");
-    lbl.className = "panel-label";
-    lbl.style.color = color;
-    lbl.textContent = labelText;
-    sec.appendChild(lbl);
-    container.appendChild(sec);
+    var sec = document.createElement("div"); sec.className = "panel-section";
+    var lbl = document.createElement("span"); lbl.className = "panel-label";
+    lbl.style.color = color; lbl.textContent = labelText;
+    sec.appendChild(lbl); container.appendChild(sec);
     return sec;
   }
 
   // General
   var gen = section("General", "#64748b");
-  refreshers.push(makeSlider(gen, "Vehicles", 5, 80, 1, "none",
+  refreshers.push(makeSlider(gen, "Vehicles", 5, 150, 1, "none",
     function(){ return state.numCars; }, function(v){ state.numCars = Math.round(v); resetSim(); }, "#94a3b8"));
   refreshers.push(makeSlider(gen, "Cautious ratio", 0, 1, 0.05, "none",
     function(){ return state.cautiousRatio; }, function(v){ state.cautiousRatio = v; resetSim(); }, "#f59e0b"));
   refreshers.push(makeSlider(gen, "Sim speed", 1, 10, 1, "mult",
     function(){ return state.speed; }, function(v){ state.speed = Math.round(v); }, "#94a3b8"));
+  refreshers.push(makeSlider(gen, "Road length", 100, 3000, 10, "dist",
+    function(){ return ROAD_LENGTH; }, function(v){ ROAD_LENGTH = Math.round(v); resetSim(); }, "#94a3b8"));
 
-  // Driver params: [label, siMin, siMax, siStep, dimType, key]
   var paramDefs = [
     ["Desired speed v\u2080", 10, 50, 0.5, "speed", "v0"],
     ["Time gap T",           0.3, 5, 0.1,  "time",  "T"],
@@ -500,41 +635,120 @@ function buildControls(container) {
     ["Comf decel b",         0.5, 5, 0.1,   "accel", "b"],
   ];
 
-  // Normal drivers
   var norm = section("Normal Drivers", "#22c55e");
   paramDefs.forEach(function(def) {
-    var l = def[0], mn = def[1], mx = def[2], st = def[3], dim = def[4], k = def[5];
-    refreshers.push(makeSlider(norm, l, mn, mx, st, dim,
-      function(){ return state.normal[k]; }, function(v){ state.normal[k] = v; }, "#22c55e"));
+    refreshers.push(makeSlider(norm, def[0], def[1], def[2], def[3], def[4],
+      function(){ return state.normal[this]; }.bind(def[5]),
+      function(v){ state.normal[this] = v; }.bind(def[5]), "#22c55e"));
   });
 
-  // Cautious drivers
   var caut = section("Cautious Drivers", "#f59e0b");
   paramDefs.forEach(function(def) {
-    var l = def[0], mn = def[1], mx = def[2], st = def[3], dim = def[4], k = def[5];
-    refreshers.push(makeSlider(caut, l, mn, mx, st, dim,
-      function(){ return state.cautious[k]; }, function(v){ state.cautious[k] = v; }, "#f59e0b"));
+    refreshers.push(makeSlider(caut, def[0], def[1], def[2], def[3], def[4],
+      function(){ return state.cautious[this]; }.bind(def[5]),
+      function(v){ state.cautious[this] = v; }.bind(def[5]), "#f59e0b"));
   });
 
-  // Tips
-  var tips = document.createElement("div");
-  tips.className = "panel-section tips";
-  var tl = document.createElement("span");
-  tl.className = "panel-label"; tl.style.color = "#475569"; tl.textContent = "Tips";
+  // --- Presets section ---
+  var presetSec = section("Presets", "#8b5cf6");
+  var presetContainer = document.createElement("div");
+  presetSec.appendChild(presetContainer);
+
+  function loadPreset(p) {
+    state.numCars = p.numCars;
+    state.cautiousRatio = p.cautiousRatio;
+    ROAD_LENGTH = p.roadLength || 1000;
+    state.normal = { v0:p.normal.v0, T:p.normal.T, s0:p.normal.s0, a:p.normal.a, b:p.normal.b };
+    state.cautious = { v0:p.cautious.v0, T:p.cautious.T, s0:p.cautious.s0, a:p.cautious.a, b:p.cautious.b };
+    resetSim();
+    for (var i = 0; i < refreshers.length; i++) refreshers[i]();
+  }
+
+  function renderPresets() {
+    presetContainer.innerHTML = "";
+    // Built-in
+    BUILTIN_PRESETS.forEach(function(p) {
+      var btn = document.createElement("button"); btn.className = "preset-btn";
+      btn.innerHTML = '<div class="preset-name">' + p.name + '</div><div class="preset-desc">' + p.desc + '</div>';
+      btn.addEventListener("click", function() { loadPreset(p); });
+      presetContainer.appendChild(btn);
+    });
+    // Custom
+    var custom = loadCustomPresets();
+    custom.forEach(function(p, idx) {
+      var btn = document.createElement("button"); btn.className = "preset-btn";
+      var del = '<span class="delete-preset" data-idx="' + idx + '">\u00d7</span>';
+      btn.innerHTML = del + '<div class="preset-name">' + p.name + '</div><div class="preset-desc">Custom · ' + p.numCars + ' cars</div>';
+      btn.addEventListener("click", function(e) {
+        if (e.target.classList.contains("delete-preset")) {
+          custom.splice(idx, 1);
+          saveCustomPresets(custom);
+          renderPresets();
+          return;
+        }
+        loadPreset(p);
+      });
+      presetContainer.appendChild(btn);
+    });
+
+    // Save row
+    var row = document.createElement("div"); row.className = "save-row";
+    var nameInp = document.createElement("input"); nameInp.placeholder = "Preset name...";
+    var saveBtn = document.createElement("button"); saveBtn.textContent = "SAVE";
+    saveBtn.addEventListener("click", function() {
+      var n = nameInp.value.trim();
+      if (!n) return;
+      var custom = loadCustomPresets();
+      custom.push({
+        name: n, numCars: state.numCars, cautiousRatio: state.cautiousRatio,
+        roadLength: ROAD_LENGTH,
+        normal: { v0:state.normal.v0, T:state.normal.T, s0:state.normal.s0, a:state.normal.a, b:state.normal.b },
+        cautious: { v0:state.cautious.v0, T:state.cautious.T, s0:state.cautious.s0, a:state.cautious.a, b:state.cautious.b },
+      });
+      saveCustomPresets(custom);
+      nameInp.value = "";
+      renderPresets();
+    });
+    row.appendChild(nameInp); row.appendChild(saveBtn);
+    presetContainer.appendChild(row);
+  }
+
+  renderPresets();
+  refreshers._renderPresets = renderPresets;
+
+  // --- Tips ---
+  var tips = document.createElement("div"); tips.className = "panel-section tips";
+  var tl = document.createElement("span"); tl.className = "panel-label"; tl.style.color = "#475569"; tl.textContent = "Tips";
   tips.appendChild(tl);
   tips.appendChild(document.createTextNode(
-    "~30 cars, 0% cautious = smooth flow. Dial cautious to 20% \u2192 phantom jams."));
+    "Tap & hold a car while running to brake it. This seeds perturbations that can grow into phantom jams at high enough density."));
   tips.appendChild(document.createElement("br"));
   tips.appendChild(document.createElement("br"));
   tips.appendChild(document.createTextNode(
-    "High T + low a = waves amplify. The cautious driver brakes instantly but accelerates slowly \u2014 that asymmetry creates jams."));
+    "Try \"Sugiyama Ring\" preset — run, then tap one car briefly. Watch the shockwave propagate backwards."));
+  tips.appendChild(document.createElement("br"));
+  tips.appendChild(document.createElement("br"));
+  tips.appendChild(document.createTextNode(
+    "High T + low a = waves amplify. Braking is instant but acceleration is slow \u2014 that asymmetry is why jams persist."));
   container.appendChild(tips);
 
   return refreshers;
 }
 
 // ============================================================
-// Unit toggle builder
+// Custom presets persistence
+// ============================================================
+function loadCustomPresets() {
+  try { return JSON.parse(localStorage.getItem("traffic_presets") || "[]"); }
+  catch(e) { return []; }
+}
+function saveCustomPresets(arr) {
+  try { localStorage.setItem("traffic_presets", JSON.stringify(arr)); }
+  catch(e) {}
+}
+
+// ============================================================
+// Unit toggle
 // ============================================================
 function buildUnitToggle(container) {
   var modes = [["si","SI"],["metric","METRIC"],["imperial","IMP"]];
@@ -543,10 +757,7 @@ function buildUnitToggle(container) {
     var b = document.createElement("button");
     b.className = "unit-btn" + (state.units === m[0] ? " active" : "");
     b.textContent = m[1];
-    b.addEventListener("click", function() {
-      state.units = m[0];
-      refreshAllUnits();
-    });
+    b.addEventListener("click", function() { state.units = m[0]; refreshAllUnits(); });
     container.appendChild(b);
     btns.push({ key: m[0], el: b });
   });
@@ -567,12 +778,10 @@ var unitBtnsMobile = buildUnitToggle(document.getElementById("unit-toggle-mobile
 
 function refreshAllUnits() {
   [unitBtnsDesktop, unitBtnsMobile].forEach(function(set) {
-    set.forEach(function(b) {
-      b.el.classList.toggle("active", b.key === state.units);
-    });
+    set.forEach(function(b) { b.el.classList.toggle("active", b.key === state.units); });
   });
-  sideRefreshers.forEach(function(r){ r(); });
-  drawerRefreshers.forEach(function(r){ r(); });
+  sideRefreshers.forEach(function(r){ if (typeof r === "function") r(); });
+  drawerRefreshers.forEach(function(r){ if (typeof r === "function") r(); });
   updateStats();
 }
 
@@ -588,7 +797,6 @@ document.getElementById("btn-run-mobile").addEventListener("click", toggleSim);
 document.getElementById("btn-reset-desktop").addEventListener("click", resetSim);
 document.getElementById("btn-reset-mobile").addEventListener("click", resetSim);
 
-// Tune drawer — with redraw fix
 var btnTune = document.getElementById("btn-tune");
 btnTune.addEventListener("click", function() {
   state.drawerOpen = !state.drawerOpen;
@@ -596,7 +804,8 @@ btnTune.addEventListener("click", function() {
   btnTune.textContent = state.drawerOpen ? "HIDE \u25bc" : "TUNE \u25b2";
   btnTune.classList.toggle("open", state.drawerOpen);
   if (state.drawerOpen) {
-    drawerRefreshers.forEach(function(r){ r(); });
+    drawerRefreshers.forEach(function(r){ if (typeof r === "function") r(); });
+    if (drawerRefreshers._renderPresets) drawerRefreshers._renderPresets();
   }
   scheduleRedraw();
 });
@@ -610,7 +819,6 @@ createCars();
 updateStats();
 draw();
 
-// Register service worker for PWA / offline
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(function(){});
 }

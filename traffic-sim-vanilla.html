@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>Ring Road Traffic — IDM Simulator</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; width: 100%; overflow: hidden; background: #080c14;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', 'Menlo', monospace; color: #e2e8f0; }
+
+  /* ========== Layout ========== */
+  #app { display: flex; flex-direction: column; height: 100%; }
+  #header {
+    padding: 12px 20px; border-bottom: 1px solid #1e293b;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  #header-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+  #header-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+  #main { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+  #canvas-wrap { flex: 1; position: relative; min-height: 0; }
+  #canvas-wrap canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+  /* ========== Side panel (desktop) ========== */
+  #side-panel {
+    width: 280px; border-left: 1px solid #1e293b; background: #0a0e17;
+    overflow-y: auto; padding: 14px; flex-shrink: 0;
+  }
+
+  /* ========== Bottom bar + drawer (mobile) ========== */
+  #bottom-bar {
+    display: none; border-top: 1px solid #1e293b; background: #0a0e17;
+    padding: 8px 12px; gap: 8px; align-items: center;
+  }
+  #drawer {
+    display: none; background: #0a0e17; border-top: 1px solid #1e293b;
+    padding: 12px; overflow-y: auto; max-height: 55vh;
+  }
+
+  /* ========== Buttons ========== */
+  .btn {
+    border: none; border-radius: 6px; padding: 7px 16px; font-size: 12px;
+    font-weight: 700; font-family: inherit; cursor: pointer; letter-spacing: 0.05em;
+  }
+  .btn-run { background: #22c55e; color: #fff; }
+  .btn-run.active { background: #dc2626; }
+  .btn-secondary {
+    background: #1e293b; color: #94a3b8; border: 1px solid #334155;
+    font-weight: 600;
+  }
+  .btn-tune { font-weight: 600; font-size: 11px; }
+  .btn-tune.open { background: #334155; }
+
+  /* ========== Unit toggle ========== */
+  .unit-toggle {
+    display: inline-flex; border: 1px solid #334155; border-radius: 6px; overflow: hidden;
+  }
+  .unit-btn {
+    background: #1e293b; color: #64748b; border: none; padding: 5px 10px;
+    font-size: 10px; font-weight: 700; font-family: inherit; cursor: pointer;
+    letter-spacing: 0.06em; border-right: 1px solid #334155;
+  }
+  .unit-btn:last-child { border-right: none; }
+  .unit-btn.active { background: #334155; color: #e2e8f0; }
+
+  /* ========== Panel sections ========== */
+  .panel-section {
+    background: #0d1220; border: 1px solid #1e293b; border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 10px;
+  }
+  .panel-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; margin-bottom: 8px; display: block;
+  }
+  .tips { background: transparent; color: #64748b; font-size: 10px; line-height: 1.6; }
+
+  /* ========== Slider rows ========== */
+  .slider-row { margin-bottom: 8px; }
+  .slider-header {
+    display: flex; justify-content: space-between; font-size: 11px;
+    color: #94a3b8; margin-bottom: 2px;
+  }
+  .slider-val { font-weight: 600; }
+  .slider-row input[type=range] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
+    border-radius: 2px; outline: none; cursor: pointer;
+  }
+  .slider-row input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+    background: #e2e8f0; border: 2px solid #0a0e17; cursor: pointer;
+  }
+  .slider-row input[type=range]::-moz-range-thumb {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #e2e8f0; border: 2px solid #0a0e17; cursor: pointer;
+  }
+
+  /* ========== Overlays ========== */
+  .overlay {
+    position: absolute; background: rgba(13,18,32,0.88); border: 1px solid #1e293b;
+    border-radius: 8px; padding: 8px 12px; backdrop-filter: blur(8px);
+  }
+  #legend { top: 10px; left: 10px; font-size: 10px; display: flex; gap: 12px; flex-wrap: wrap; }
+  #stats { bottom: 10px; left: 10px; font-size: 11px; display: flex; gap: 18px; }
+  .stat-label { color: #64748b; font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .stat-val { font-weight: 700; margin-top: 2px; }
+  .stat-unit { color: #64748b; font-weight: 400; }
+  .legend-dot {
+    width: 8px; height: 8px; border-radius: 50%; display: inline-block; vertical-align: middle;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; color: #94a3b8; }
+  .legend-bar {
+    width: 20px; height: 6px; border-radius: 3px; display: inline-block;
+    background: linear-gradient(to right, #ff3c3c, #c8b43c, #3cdcdc);
+  }
+
+  /* ========== Responsive ========== */
+  @media (max-width: 699px) {
+    #header { display: none; }
+    #side-panel { display: none; }
+    #bottom-bar { display: flex; }
+    #legend { font-size: 9px; gap: 8px; padding: 5px 10px; top: 6px; left: 6px; }
+    #stats { font-size: 10px; gap: 10px; padding: 6px 10px; bottom: 6px; left: 6px; }
+  }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 2px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Header (desktop) -->
+  <div id="header">
+    <div>
+      <div id="header-title">Ring Road Traffic</div>
+      <div id="header-sub">IDM Car-Following Model · Phantom Jam Simulator</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="unit-toggle" id="unit-toggle-desktop"></div>
+      <button class="btn btn-run" id="btn-run-desktop">RUN</button>
+      <button class="btn btn-secondary" id="btn-reset-desktop">RESET</button>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="canvas-wrap">
+      <canvas id="road-canvas"></canvas>
+      <div class="overlay" id="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#5cdcaa"></div>Normal</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#5cdcaa;box-shadow:0 0 0 1.5px rgba(255,255,255,0.5)"></div>Cautious</div>
+        <div class="legend-item"><div class="legend-bar"></div>Speed</div>
+      </div>
+      <div class="overlay" id="stats">
+        <div><div class="stat-label">Avg Speed</div><div class="stat-val"><span id="stat-speed">0</span> <span class="stat-unit" id="stat-speed-unit">km/h</span></div></div>
+        <div><div class="stat-label">Flow</div><div class="stat-val"><span id="stat-flow">0</span> <span class="stat-unit">veh/h</span></div></div>
+        <div><div class="stat-label">Density</div><div class="stat-val"><span id="stat-density">0</span> <span class="stat-unit" id="stat-density-unit">veh/km</span></div></div>
+      </div>
+    </div>
+    <div id="side-panel"></div>
+  </div>
+
+  <!-- Bottom bar (mobile) -->
+  <div id="bottom-bar">
+    <button class="btn btn-run" id="btn-run-mobile">RUN</button>
+    <button class="btn btn-secondary" id="btn-reset-mobile">RESET</button>
+    <div style="flex:1"></div>
+    <div class="unit-toggle" id="unit-toggle-mobile"></div>
+    <button class="btn btn-secondary btn-tune" id="btn-tune">TUNE ▲</button>
+  </div>
+  <div id="drawer"></div>
+</div>
+
+<script>
+// ============================================================
+// Constants & state
+// ============================================================
+const ROAD_LENGTH = 1000;
+const DT = 0.05;
+const CAR_LENGTH = 5;
+
+const state = {
+  running: false,
+  numCars: 30,
+  cautiousRatio: 0.2,
+  speed: 3,
+  units: "metric",
+  normal:   { v0: 33.3, T: 1.2, s0: 2.0, a: 1.4, b: 2.0 },
+  cautious: { v0: 25.0, T: 3.0, s0: 6.0, a: 0.6, b: 1.5 },
+  cars: [],
+  avgSpeed: 0,
+  flowRate: 0,
+  animId: null,
+  drawerOpen: false,
+};
+
+// ============================================================
+// Unit conversion — internal is always SI (m/s, m, m/s²)
+// ============================================================
+const UNITS = {
+  si:       { speed: 1,       speedU: "m/s",  dist: 1,       distU: "m",  accel: 1,       accelU: "m/s\u00b2",  statSpd: 1,       statSpdU: "m/s",  densU: "veh/km", densF: 1 },
+  metric:   { speed: 3.6,     speedU: "km/h", dist: 1,       distU: "m",  accel: 1,       accelU: "m/s\u00b2",  statSpd: 3.6,     statSpdU: "km/h", densU: "veh/km", densF: 1 },
+  imperial: { speed: 2.23694, speedU: "mph",  dist: 3.28084, distU: "ft", accel: 3.28084, accelU: "ft/s\u00b2", statSpd: 2.23694, statSpdU: "mph",  densU: "veh/mi", densF: 1.60934 },
+};
+function U() { return UNITS[state.units]; }
+
+// ============================================================
+// IDM physics (always SI)
+// ============================================================
+function idmAccel(v, s, dv, p) {
+  const sStar = p.s0 + Math.max(0, v * p.T + (v * dv) / (2 * Math.sqrt(p.a * p.b)));
+  return p.a * (1 - Math.pow(v / p.v0, 4) - Math.pow(sStar / Math.max(s, 0.1), 2));
+}
+
+function createCars() {
+  const cars = [];
+  const spacing = ROAD_LENGTH / state.numCars;
+  for (let i = 0; i < state.numCars; i++) {
+    const isCautious = i / state.numCars < state.cautiousRatio;
+    const p = isCautious ? state.cautious : state.normal;
+    cars.push({ pos: i * spacing, vel: p.v0 * 0.8, type: isCautious ? "cautious" : "normal", params: { ...p } });
+  }
+  for (let i = cars.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tt = cars[i].type, tp = cars[i].params;
+    cars[i].type = cars[j].type; cars[i].params = cars[j].params;
+    cars[j].type = tt; cars[j].params = tp;
+  }
+  state.cars = cars;
+}
+
+function stepSim() {
+  const cars = state.cars, n = cars.length;
+  if (n === 0) return;
+  const acc = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const leader = cars[(i + 1) % n];
+    let gap = leader.pos - cars[i].pos - CAR_LENGTH;
+    if (gap < 0) gap += ROAD_LENGTH;
+    acc[i] = idmAccel(cars[i].vel, gap, cars[i].vel - leader.vel, cars[i].params);
+  }
+  for (let i = 0; i < n; i++) {
+    cars[i].vel = Math.max(0, cars[i].vel + acc[i] * DT);
+    cars[i].pos += cars[i].vel * DT;
+    if (cars[i].pos >= ROAD_LENGTH) cars[i].pos -= ROAD_LENGTH;
+    if (cars[i].pos < 0) cars[i].pos += ROAD_LENGTH;
+  }
+  cars.sort((a, b) => a.pos - b.pos);
+}
+
+function syncParams() {
+  for (const car of state.cars)
+    car.params = car.type === "cautious" ? { ...state.cautious } : { ...state.normal };
+}
+
+// ============================================================
+// Rendering
+// ============================================================
+const canvas = document.getElementById("road-canvas");
+const ctx = canvas.getContext("2d");
+
+function speedColor(v, maxV) {
+  const r = Math.min(v / maxV, 1);
+  return "rgb(" + (255*(1-r)|0) + "," + ((180*r+60*(1-r))|0) + "," + (220*r|0) + ")";
+}
+
+function draw() {
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  if (W === 0 || H === 0) return;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const cars = state.cars;
+  const mobile = W < 700;
+  const maxV = Math.max(state.normal.v0, state.cautious.v0);
+  const cx = W / 2, cy = H / 2;
+  const radius = Math.min(W, H) * 0.38;
+  const roadW = mobile ? 28 : 36;
+
+  ctx.fillStyle = "#0a0e17";
+  ctx.fillRect(0, 0, W, H);
+
+  // Road surface
+  ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.lineWidth = roadW; ctx.strokeStyle = "#1a2035"; ctx.stroke();
+
+  // Road edges
+  for (const dr of [-roadW/2, roadW/2]) {
+    ctx.beginPath(); ctx.arc(cx, cy, radius + dr, 0, Math.PI * 2);
+    ctx.lineWidth = 1; ctx.strokeStyle = "#2a3555"; ctx.stroke();
+  }
+
+  // Center dashes
+  for (let i = 0; i < 60; i++) {
+    const a1 = (i/60)*Math.PI*2, a2 = ((i+0.4)/60)*Math.PI*2;
+    ctx.beginPath(); ctx.arc(cx, cy, radius, a1, a2);
+    ctx.lineWidth = 1; ctx.strokeStyle = "#2a355544"; ctx.stroke();
+  }
+
+  // Cars
+  for (const car of cars) {
+    const angle = (car.pos / ROAD_LENGTH) * Math.PI * 2 - Math.PI / 2;
+    const x = cx + radius * Math.cos(angle);
+    const y = cy + radius * Math.sin(angle);
+    const col = speedColor(car.vel, maxV);
+    const sz = mobile ? 4.5 : (car.type === "cautious" ? 5 : 4.5);
+
+    ctx.beginPath(); ctx.arc(x, y, sz+3, 0, Math.PI*2);
+    ctx.fillStyle = col.replace("rgb","rgba").replace(")",",0.15)"); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, sz, 0, Math.PI*2);
+    ctx.fillStyle = col; ctx.fill();
+    if (car.type === "cautious") {
+      ctx.beginPath(); ctx.arc(x, y, sz+1.5, 0, Math.PI*2);
+      ctx.lineWidth = 1.2; ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.stroke();
+    }
+  }
+
+  ctx.fillStyle = "#475569";
+  ctx.font = (mobile ? 10 : 11) + "px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText(cars.length + " vehicles \u00b7 " + ROAD_LENGTH + "m", cx, cy);
+}
+
+// ============================================================
+// Stats
+// ============================================================
+const elSpeed = document.getElementById("stat-speed");
+const elFlow = document.getElementById("stat-flow");
+const elDensity = document.getElementById("stat-density");
+const elSpeedUnit = document.getElementById("stat-speed-unit");
+const elDensityUnit = document.getElementById("stat-density-unit");
+
+function updateStats() {
+  const cars = state.cars;
+  if (!cars.length) return;
+  const u = U();
+  const avg = cars.reduce(function(s,c){ return s+c.vel; }, 0) / cars.length;
+  state.avgSpeed = avg;
+  const densitySI = cars.length / (ROAD_LENGTH / 1000);
+  state.flowRate = avg * 3.6 * densitySI;
+  elSpeed.textContent = (avg * u.statSpd).toFixed(0);
+  elSpeedUnit.textContent = u.statSpdU;
+  elFlow.textContent = state.flowRate.toFixed(0);
+  elDensity.textContent = (densitySI * u.densF).toFixed(0);
+  elDensityUnit.textContent = u.densU;
+}
+
+// ============================================================
+// Animation loop
+// ============================================================
+let frameCount = 0;
+
+function loop() {
+  for (let i = 0; i < state.speed; i++) stepSim();
+  frameCount++;
+  if (frameCount % 10 === 0) updateStats();
+  draw();
+  state.animId = requestAnimationFrame(loop);
+}
+
+function startSim() {
+  if (state.running) return;
+  state.running = true; frameCount = 0;
+  state.animId = requestAnimationFrame(loop);
+  updateRunButtons();
+}
+
+function stopSim() {
+  state.running = false;
+  if (state.animId) { cancelAnimationFrame(state.animId); state.animId = null; }
+  updateRunButtons();
+}
+
+function toggleSim() { state.running ? stopSim() : startSim(); }
+
+function resetSim() { createCars(); updateStats(); draw(); }
+
+function scheduleRedraw() {
+  requestAnimationFrame(function() { if (!state.running) { updateStats(); draw(); } });
+}
+
+// ============================================================
+// Slider builder (unit-aware)
+// ============================================================
+function makeSlider(parent, label, siMin, siMax, siStep, dimType, getValue, setValue, color) {
+  var row = document.createElement("div");
+  row.className = "slider-row";
+
+  var hdr = document.createElement("div");
+  hdr.className = "slider-header";
+  var lbl = document.createElement("span");
+  lbl.textContent = label;
+  var val = document.createElement("span");
+  val.className = "slider-val";
+  val.style.color = color;
+  hdr.appendChild(lbl);
+  hdr.appendChild(val);
+
+  var inp = document.createElement("input");
+  inp.type = "range";
+
+  function convFactor() {
+    var u = U();
+    if (dimType === "speed") return u.speed;
+    if (dimType === "dist") return u.dist;
+    if (dimType === "accel") return u.accel;
+    return 1;
+  }
+
+  function unitStr() {
+    var u = U();
+    if (dimType === "speed") return " " + u.speedU;
+    if (dimType === "dist") return " " + u.distU;
+    if (dimType === "accel") return " " + u.accelU;
+    if (dimType === "time") return " s";
+    if (dimType === "mult") return "\u00d7";
+    return "";
+  }
+
+  function fmt(dv) {
+    var f = convFactor();
+    var st = siStep * f;
+    var dec = st >= 1 ? 0 : st >= 0.1 ? 1 : 2;
+    return dv.toFixed(dec) + unitStr();
+  }
+
+  function updateTrack(dv) {
+    var f = convFactor();
+    var mn = siMin * f, mx = siMax * f;
+    var pct = ((dv - mn) / (mx - mn)) * 100;
+    inp.style.background = "linear-gradient(to right, " + color + " " + pct + "%, #1e293b " + pct + "%)";
+  }
+
+  function refresh() {
+    var f = convFactor();
+    inp.min = siMin * f;
+    inp.max = siMax * f;
+    inp.step = parseFloat((siStep * f).toPrecision(4));
+    var dv = getValue() * f;
+    inp.value = dv;
+    val.textContent = fmt(dv);
+    updateTrack(dv);
+  }
+
+  inp.addEventListener("input", function() {
+    var dv = parseFloat(inp.value);
+    var f = convFactor();
+    setValue(dv / f);
+    val.textContent = fmt(dv);
+    updateTrack(dv);
+    syncParams();
+    if (!state.running) draw();
+  });
+
+  row.appendChild(hdr);
+  row.appendChild(inp);
+  parent.appendChild(row);
+  refresh();
+  return refresh;
+}
+
+// ============================================================
+// Build control panels
+// ============================================================
+function buildControls(container) {
+  var refreshers = [];
+
+  function section(labelText, color) {
+    var sec = document.createElement("div");
+    sec.className = "panel-section";
+    var lbl = document.createElement("span");
+    lbl.className = "panel-label";
+    lbl.style.color = color;
+    lbl.textContent = labelText;
+    sec.appendChild(lbl);
+    container.appendChild(sec);
+    return sec;
+  }
+
+  // General
+  var gen = section("General", "#64748b");
+  refreshers.push(makeSlider(gen, "Vehicles", 5, 80, 1, "none",
+    function(){ return state.numCars; }, function(v){ state.numCars = Math.round(v); resetSim(); }, "#94a3b8"));
+  refreshers.push(makeSlider(gen, "Cautious ratio", 0, 1, 0.05, "none",
+    function(){ return state.cautiousRatio; }, function(v){ state.cautiousRatio = v; resetSim(); }, "#f59e0b"));
+  refreshers.push(makeSlider(gen, "Sim speed", 1, 10, 1, "mult",
+    function(){ return state.speed; }, function(v){ state.speed = Math.round(v); }, "#94a3b8"));
+
+  // Driver params: [label, siMin, siMax, siStep, dimType, key]
+  var paramDefs = [
+    ["Desired speed v\u2080", 10, 50, 0.5, "speed", "v0"],
+    ["Time gap T",           0.3, 5, 0.1,  "time",  "T"],
+    ["Min gap s\u2080",      0.5, 15, 0.5,  "dist",  "s0"],
+    ["Max accel a",          0.2, 4, 0.1,   "accel", "a"],
+    ["Comf decel b",         0.5, 5, 0.1,   "accel", "b"],
+  ];
+
+  // Normal drivers
+  var norm = section("Normal Drivers", "#22c55e");
+  paramDefs.forEach(function(def) {
+    var l = def[0], mn = def[1], mx = def[2], st = def[3], dim = def[4], k = def[5];
+    refreshers.push(makeSlider(norm, l, mn, mx, st, dim,
+      function(){ return state.normal[k]; }, function(v){ state.normal[k] = v; }, "#22c55e"));
+  });
+
+  // Cautious drivers
+  var caut = section("Cautious Drivers", "#f59e0b");
+  paramDefs.forEach(function(def) {
+    var l = def[0], mn = def[1], mx = def[2], st = def[3], dim = def[4], k = def[5];
+    refreshers.push(makeSlider(caut, l, mn, mx, st, dim,
+      function(){ return state.cautious[k]; }, function(v){ state.cautious[k] = v; }, "#f59e0b"));
+  });
+
+  // Tips
+  var tips = document.createElement("div");
+  tips.className = "panel-section tips";
+  var tl = document.createElement("span");
+  tl.className = "panel-label"; tl.style.color = "#475569"; tl.textContent = "Tips";
+  tips.appendChild(tl);
+  tips.appendChild(document.createTextNode(
+    "~30 cars, 0% cautious = smooth flow. Dial cautious to 20% \u2192 phantom jams."));
+  tips.appendChild(document.createElement("br"));
+  tips.appendChild(document.createElement("br"));
+  tips.appendChild(document.createTextNode(
+    "High T + low a = waves amplify. The cautious driver brakes instantly but accelerates slowly \u2014 that asymmetry creates jams."));
+  container.appendChild(tips);
+
+  return refreshers;
+}
+
+// ============================================================
+// Unit toggle builder
+// ============================================================
+function buildUnitToggle(container) {
+  var modes = [["si","SI"],["metric","METRIC"],["imperial","IMP"]];
+  var btns = [];
+  modes.forEach(function(m) {
+    var b = document.createElement("button");
+    b.className = "unit-btn" + (state.units === m[0] ? " active" : "");
+    b.textContent = m[1];
+    b.addEventListener("click", function() {
+      state.units = m[0];
+      refreshAllUnits();
+    });
+    container.appendChild(b);
+    btns.push({ key: m[0], el: b });
+  });
+  return btns;
+}
+
+// ============================================================
+// Wire up UI
+// ============================================================
+var sidePanel = document.getElementById("side-panel");
+var drawer = document.getElementById("drawer");
+
+var sideRefreshers = buildControls(sidePanel);
+var drawerRefreshers = buildControls(drawer);
+
+var unitBtnsDesktop = buildUnitToggle(document.getElementById("unit-toggle-desktop"));
+var unitBtnsMobile = buildUnitToggle(document.getElementById("unit-toggle-mobile"));
+
+function refreshAllUnits() {
+  [unitBtnsDesktop, unitBtnsMobile].forEach(function(set) {
+    set.forEach(function(b) {
+      b.el.classList.toggle("active", b.key === state.units);
+    });
+  });
+  sideRefreshers.forEach(function(r){ r(); });
+  drawerRefreshers.forEach(function(r){ r(); });
+  updateStats();
+}
+
+function updateRunButtons() {
+  document.querySelectorAll(".btn-run").forEach(function(btn) {
+    btn.textContent = state.running ? "PAUSE" : "RUN";
+    btn.classList.toggle("active", state.running);
+  });
+}
+
+document.getElementById("btn-run-desktop").addEventListener("click", toggleSim);
+document.getElementById("btn-run-mobile").addEventListener("click", toggleSim);
+document.getElementById("btn-reset-desktop").addEventListener("click", resetSim);
+document.getElementById("btn-reset-mobile").addEventListener("click", resetSim);
+
+// Tune drawer — with redraw fix
+var btnTune = document.getElementById("btn-tune");
+btnTune.addEventListener("click", function() {
+  state.drawerOpen = !state.drawerOpen;
+  drawer.style.display = state.drawerOpen ? "block" : "none";
+  btnTune.textContent = state.drawerOpen ? "HIDE \u25bc" : "TUNE \u25b2";
+  btnTune.classList.toggle("open", state.drawerOpen);
+  if (state.drawerOpen) {
+    drawerRefreshers.forEach(function(r){ r(); });
+  }
+  scheduleRedraw();
+});
+
+window.addEventListener("resize", function() { if (!state.running) draw(); });
+
+// ============================================================
+// Init
+// ============================================================
+createCars();
+updateStats();
+draw();
+</script>
+</body>
+</html>
